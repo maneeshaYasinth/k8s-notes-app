@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Notes App</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
+    input { width: 70%; padding: 8px; }
+    button { padding: 8px 16px; margin-left: 8px; cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <h1>Notes</h1>
+  <div>
+    <input id="input" type="text" placeholder="Write a note..." />
+    <button onclick="createNote()">Add</button>
+  </div>
+  <ul id="notes"></ul>
+
+  <script>
+    async function loadNotes() {
+      const res = await fetch("/api/notes");
+      const notes = await res.json();
+      const ul = document.getElementById("notes");
+      ul.innerHTML = notes.map(n => `
+        <li>
+          <span>${n.content}</span>
+          <button onclick="deleteNote(${n.id})">Delete</button>
+        </li>
+      `).join("");
+    }
+
+    async function createNote() {
+      const input = document.getElementById("input");
+      await fetch("/api/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: input.value })
+      });
+      input.value = "";
+      loadNotes();
+    }
+
+    async function deleteNote(id) {
+      await fetch(`/api/notes/${id}`, { method: "DELETE" });
+      loadNotes();
+    }
+
+    loadNotes();
+  </script>
+</body>
+</html>
